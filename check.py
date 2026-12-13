@@ -4,6 +4,7 @@
 Usage: python -I check.py <run_dir>
 Exit 0 = pass, 1 = fail. Each problem prints one line: FAIL: <reason>
 """
+import csv
 import json
 import re
 import sys
@@ -42,10 +43,12 @@ def contains(haystack_n, needle_n):
 def fragments(notes):
     """The smallest pieces of the notes that must each be accounted for."""
     out = []
-    for p in re.split(r"[.?!\n,;]", notes.translate(CURLY)):
-        p = re.sub(r"^\s*(?:[-*+•>]|#+|\d+[.)])\s+", "", p).strip(" *#\t")
-        if re.search(r"[a-z0-9]", p, re.I):
-            out.append(p)
+    for line in notes.translate(CURLY).splitlines():
+        line = re.sub(r"^\s*(?:[-*+•>]|#+|\d+[.)])\s+", "", line)  # list markers first, so "1." isn't a fragment
+        for p in re.split(r"[.?!,;]", line):
+            p = p.strip(" *#\t")
+            if re.search(r"[a-z0-9]", p, re.I):
+                out.append(p)
     return out
 
 
@@ -67,8 +70,9 @@ def parse_answers(text):
     """answers.md -> {Qn: answer text} for questions the owner actually answered."""
     answers = {}
     for m in re.finditer(r"(?ms)^##\s*(Q\d+)\b[^\n]*\n(.*?)(?=^##\s*Q\d+|\Z)", text):
-        body = [l for l in m.group(2).splitlines()
-                if l.strip() and not re.fullmatch(r"\s*[*_].*[*_]\s*", l)]
+        body = [l for l in m.group(2).splitlines() if l.strip()]
+        if body and re.fullmatch(r"\s*[*_].*[*_]\s*", body[0]):
+            body = body[1:]  # only the template's italic question prompt is skipped
         if body:
             answers[m.group(1)] = "\n".join(body).strip()
     return answers
@@ -124,7 +128,9 @@ def check(run_dir):
     for r in items + facts:
         q = r["source_quote"]
         by_id[r["id"]] = norm(q)
-        if q and not contains(notes_n, norm(q)):
+        if not q.strip():
+            fails.append(f"{r['id']} has an empty source_quote: every item and fact must cite the notes")
+        elif not contains(notes_n, norm(q)):
             fails.append(f"{r['id']} source_quote not in notes: {q!r}")
         if sentence_count(q) > MAX_QUOTE_SENTENCES or len(q.split()) > MAX_QUOTE_WORDS:
             fails.append(f"{r['id']} source_quote too long (max {MAX_QUOTE_SENTENCES} sentences / "
@@ -140,11 +146,21 @@ def check(run_dir):
         raw, normalized = i["due"].get("raw") or "", i["due"].get("normalized")
         if raw and not contains(notes_n, norm(raw)):
             fails.append(f"{i['id']} due.raw not in notes: {raw!r} (copy it word for word)")
-        if normalized and (not DATE_HINT.search(raw) or HEDGE.search(raw)):
-            fails.append(f"{i['id']} invented date: normalized {normalized!r} from raw {raw!r}")
+        if normalized:
+            day = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\b", raw)
+            if not day or HEDGE.search(raw) or not re.search(r"(?<!\d)0?" + day.group(1) + r"$", str(normalized)):
+                fails.append(f"{i['id']} invented date: normalized {normalized!r} from raw {raw!r} "
+                             "(normalize only when the raw text pins the day; weekdays need the call date)")
 
     # Nothing dropped: every fragment quoted by some item/fact, and mapped in coverage.md.
     coverage = parse_coverage((run / "coverage.md").read_text(encoding="utf-8-sig"))
+    for unknown in sorted(set().union(set(), *[ids for _, ids in coverage]) - set(by_id)):
+        fails.append(f"coverage.md cites {unknown}, which is not an item or fact")
+    with open(run / "tracker.csv", encoding="utf-8-sig", newline="") as fh:
+        tracked = {(row.get("id") or "").strip() for row in csv.DictReader(fh)}
+    missing = sorted({i["id"] for i in items} - tracked)
+    if missing:
+        fails.append(f"tracker.csv is missing items {missing}")
     for frag in fragments(notes):
         f_n = norm(frag)
         quoted_by = {rid for rid, q in by_id.items() if contains(q, f_n)}
@@ -160,28 +176,36 @@ def check(run_dir):
         fails.append("notes mention cc but no rule item has applies_to 'email_cc' with a value")
     email = (run / "drafts" / "followup-email.md").read_text(encoding="utf-8-sig")
     cc_line = next((l for l in email.splitlines() if re.match(r"^\W*cc\W*:", l, re.I)), "")
+    if cc_rules and not cc_line:
+        fails.append("drafts/followup-email.md has no Cc: line but cc rules exist")
     for i in cc_rules:
         name = str(i.get("value", "")).strip()
+        if name and not contains(norm(i["source_quote"]), norm(name)):
+            fails.append(f"rule {i['id']} cc value {name!r} is not in its own source_quote {i['source_quote']!r}")
         if name and not contains(norm(cc_line), norm(name)):
             fails.append(f"rule {i['id']} not applied: {name!r} missing from Cc line")
 
-    # Drafts: marked, and the client email carries no numbers or prices the notes don't have.
+    # Drafts: marked, and no numbers or prices that neither the notes nor Nelson's answers contain.
+    answers_path = run / "answers.md"
+    answers = parse_answers(answers_path.read_text(encoding="utf-8-sig")) if answers_path.is_file() else {}
+    evidence_raw = notes.translate(CURLY) + "\n" + "\n".join(answers.values())
+    evidence_n = norm(evidence_raw)
     drafts = {d.name: d.read_text(encoding="utf-8-sig") for d in sorted((run / "drafts").glob("*.md"))}
     for name, text in drafts.items():
         if not text.lstrip().startswith(DRAFT_BANNER):
             fails.append(f"drafts/{name} must start with {DRAFT_BANNER!r}")
-        for price in re.findall(r"[$€£]\s?\d[\d,.]*\s?[kKmM]?", text):
-            if not contains(notes_n, norm(price)):
-                fails.append(f"drafts/{name} has a price not in notes: {price!r}")
+        for price in re.findall(r"[$€£]\s?\d[\d,]*(?:\.\d+)?", text):
+            if not re.search(re.escape(price) + r"(?![\d,]*\d)", evidence_raw):  # "$20" must not match "$20,000"
+                fails.append(f"drafts/{name} has a price not in notes or answers: {price!r}")
     for num in set(re.findall(r"(?<![A-Za-z$\d])\d+(?:st|nd|rd|th)?\b", email.split(DRAFT_BANNER, 1)[-1])):
-        if not contains(notes_n, num.lower()):
-            fails.append(f"drafts/followup-email.md has a number not in notes: {num!r} (dates/amounts need Nelson)")
+        if not contains(evidence_n, num.lower()):
+            fails.append(f"drafts/followup-email.md has a number not in notes or answers: {num!r} "
+                         "(dates/amounts need Nelson)")
 
     # Answers: anything Nelson answered must be applied, and its assumption markers gone.
-    answers_path = run / "answers.md"
-    if answers_path.is_file():
+    if answers:
         q_by_id = {q["id"]: q for q in questions}
-        for qid in parse_answers(answers_path.read_text(encoding="utf-8-sig")):
+        for qid in answers:
             if not (q_by_id.get(qid) or {}).get("answer"):
                 fails.append(f"{qid} is answered in answers.md but its answer is not applied in extract.json")
             for name, text in drafts.items():

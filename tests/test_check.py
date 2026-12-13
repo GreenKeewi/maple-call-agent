@@ -211,5 +211,86 @@ class CheckTests(unittest.TestCase):
         self.assertNotIn("Traceback", out)
 
 
+    # --- GPT review fixes ---
+    def test_empty_quote_fails(self):
+        d = self.extract()
+        d["facts"].append({"id": "F5", "kind": "project", "text": "uncited", "source_quote": ""})
+        self.save(d)
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("empty source_quote", out)
+
+    def test_coverage_unknown_id_fails(self):
+        c = self.run / "coverage.md"
+        c.write_text(c.read_text(encoding="utf-8") + "| bob to send docs fri | F999 |\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("F999", out)
+
+    def test_tracker_must_list_every_item(self):
+        (self.run / "tracker.csv").write_text("id,type,title,owner,due,status\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("tracker.csv", out)
+
+    def test_cc_value_must_come_from_rule_quote(self):
+        d = self.extract()
+        d["items"][1]["value"] = "Dana"
+        self.save(d)
+        p = self.run / "drafts" / "followup-email.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("Cc: Priya", "Cc: Dana"), encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("Dana", out)
+
+    def test_italic_answer_still_counts(self):
+        (self.run / "answers.md").write_text("## Q1\n*Which Friday?*\n*The 18th.*\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("Q1", out)
+
+    def test_owner_answer_numbers_allowed_in_email(self):
+        (self.run / "answers.md").write_text("## Q1\n*Which Friday?*\nThe 22nd.\n", encoding="utf-8")
+        d = self.extract()
+        d["questions"][0]["answer"] = "The 22nd."
+        self.save(d)
+        p = self.run / "drafts" / "followup-email.md"
+        p.write_text(p.read_text(encoding="utf-8") + "\nSee you on the 22nd.\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 0, out)
+
+    def test_weekday_only_raw_cannot_normalize(self):
+        d = self.extract()
+        d["items"][0]["due"] = {"raw": "fri", "normalized": "2099-01-01"}
+        self.save(d)
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("invented date", out)
+
+    def test_partial_price_fails_full_price_passes(self):
+        p = self.run / "notes.md"
+        p.write_text(p.read_text(encoding="utf-8") + "budget $20,000 and $50 monthly\n", encoding="utf-8")
+        d = self.extract()
+        d["facts"].append({"id": "F6", "kind": "constraint", "text": "budget", "source_quote": "budget $20,000 and $50 monthly"})
+        self.save(d)
+        c = self.run / "coverage.md"
+        c.write_text(c.read_text(encoding="utf-8") + "| budget $20,000 and $50 monthly | F6 |\n", encoding="utf-8")
+        e = self.run / "drafts" / "followup-email.md"
+        base = e.read_text(encoding="utf-8")
+        e.write_text(base + "\nAt $50 monthly.\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 0, out)
+        e.write_text(base + "\nAbout $20 then.\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("$20", out)
+
+    def test_numbered_list_has_no_orphan_number(self):
+        p = self.run / "notes.md"
+        p.write_text("1. call w/ Ann (CEO), acme, mon\n2. bob to send docs fri\n3. ann's assistant is Priya, cc her on everything\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 0, out)
+
+
 if __name__ == "__main__":
     unittest.main()

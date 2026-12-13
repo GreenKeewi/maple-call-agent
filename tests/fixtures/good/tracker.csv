@@ -1,2 +1,3 @@
 id,type,title,owner,due,status
 I1,their_action,Bob sends docs,Bob,fri,open
+I2,rule,CC Priya on everything,us,,standing
