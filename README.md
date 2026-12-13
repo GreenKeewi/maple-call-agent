@@ -4,9 +4,9 @@ Raw client-call notes in. Out come a sourced record, a proof that nothing was dr
 and drafts nobody has sent. Built for the Maple Ventures challenge; designed for every call after it.
 
 ```bash
-./run.sh examples/lakeshore-notes.md --client lakeshore-cu          # first pass
+./run.sh examples/lakeshore-notes.md --client lakeshore-cu --owner Nelson     # first pass
 # Nelson answers runs/<run>/answers.md (see examples/lakeshore-answers.sample.md), then:
-./run.sh examples/lakeshore-notes.md --client lakeshore-cu --answers runs/<run>/answers.md
+./run.sh examples/lakeshore-notes.md --client lakeshore-cu --owner Nelson --answers runs/<run>/answers.md
 ```
 
 Needs bash, Python 3 (stdlib only) and one agent CLI (Claude Code by default; `AGENT_CMD` swaps in another; see [HOSTS.md](HOSTS.md)).
@@ -14,8 +14,8 @@ Needs bash, Python 3 (stdlib only) and one agent CLI (Claude Code by default; `A
 ## What a run produces (`runs/<date>-<client>/`)
 | File | For |
 |---|---|
-| `questions-for-nelson.md` | **Read first.** At most 7 ranked questions. Each says what it blocks and what the drafts assume until it's answered. |
-| `drafts/followup-email.md` | Client follow-up in the owner's voice. cc rules applied. No new dates, prices or scope promised. |
+| `questions-for-owner.md` | **Read first.** At most 7 ranked questions. Each says what it blocks and what the drafts assume until it's answered. |
+| `drafts/followup-email.md` | Client follow-up in the owner's voice, signed with `--owner` (or `[OWNER]`, never a guessed name). cc rules applied. No new dates, prices or scope promised. |
 | `drafts/timeline-skeleton.md` | Structure of the revised timeline we owe, with `[TBD: waits on I3]` wherever an input is missing. |
 | `drafts/*-brief.md` | Internal brief for each new-work request (here: lending, joint accounts). No prices. |
 | `tracker.csv` | One row per action, decision, risk or rule, with owner, due date as written, status and dependencies. |

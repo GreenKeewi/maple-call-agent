@@ -4,6 +4,7 @@
 Usage: python -I check.py <run_dir>
 Exit 0 = pass, 1 = fail. Each problem prints one line: FAIL: <reason>
 """
+import argparse
 import csv
 import json
 import re
@@ -14,9 +15,12 @@ ITEM_TYPES = {"our_action", "their_action", "decision", "risk", "rule", "info"}
 ITEM_KEYS = ["id", "type", "title", "owner", "due", "status", "source_quote", "depends_on", "question_ids"]
 FACT_KEYS = ["id", "kind", "text", "source_quote"]
 QUESTION_KEYS = ["id", "question", "why", "blocks", "answer"]
-REQUIRED_FILES = ["notes.md", "extract.json", "coverage.md", "questions-for-nelson.md",
+REQUIRED_FILES = ["notes.md", "extract.json", "coverage.md", "questions-for-owner.md",
                   "tracker.csv", "drafts/followup-email.md"]
 DRAFT_BANNER = "DRAFT - NOT SENT"
+OWNER_PLACEHOLDER = "[OWNER]"
+# Ways notes say "copy this person on emails". Deliberately not bare "copy" ("a copy of the contract").
+CC_INSTRUCTION = re.compile(r"\bcc(?:'?d)?\b|\bloop(?:ing|ed)? (?:\w+ )?in\b|\bin the loop\b|\bcopy (?:\w+ )?(?:in|on) (?:all|every|any)", re.I)
 DATE_HINT = re.compile(r"\d|\b(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\b|next w", re.I)
 HEDGE = re.compile(r"\bor\b|maybe|\?|\bish\b|\babout\b|\baround\b", re.I)
 MAX_QUOTE_SENTENCES = 2   # a quote may span two sentences ("X asked Y. N said Z") but not the whole notes
@@ -104,9 +108,10 @@ def check_shapes(items, facts, questions):
     return fails
 
 
-def check(run_dir, answers_file="default"):
+def check(run_dir, answers_file="default", owner=None):
     """answers_file: "default" = <run>/answers.md (manual use); None = no owner answers;
-    a path = the owner's answers as supplied to the runner (an agent-written answers.md is then ignored)."""
+    a path = the owner's answers as supplied to the runner (an agent-written answers.md is then ignored).
+    owner: the call owner's name; None means unknown, and the email must be signed [OWNER]."""
     run = Path(run_dir)
     fails = [f"missing file {f}" for f in REQUIRED_FILES if not (run / f).is_file()]
     if fails:
@@ -174,9 +179,17 @@ def check(run_dir, answers_file="default"):
 
     # Rules: a cc instruction in the notes must become an email_cc rule, and be on the Cc line.
     cc_rules = [i for i in items if i["type"] == "rule" and i.get("applies_to") == "email_cc"]
-    if re.search(r"\bcc\b", notes, re.I) and not any(str(i.get("value", "")).strip() for i in cc_rules):
-        fails.append("notes mention cc but no rule item has applies_to 'email_cc' with a value")
+    if CC_INSTRUCTION.search(notes.translate(CURLY)) and not any(str(i.get("value", "")).strip() for i in cc_rules):
+        fails.append("notes ask to cc / loop someone in, but no rule item has applies_to 'email_cc' with a value")
     email = (run / "drafts" / "followup-email.md").read_text(encoding="utf-8-sig")
+
+    # Sign-off: the owner's own name when known, otherwise the [OWNER] placeholder; never a guessed name.
+    body_lines = [l.strip() for l in email.split(DRAFT_BANNER, 1)[-1].splitlines() if l.strip()]
+    signature = body_lines[-1] if body_lines else ""
+    expected = owner.strip() if owner and owner.strip() else OWNER_PLACEHOLDER
+    if signature.strip("*_ ") != expected:
+        fails.append(f"drafts/followup-email.md must be signed {expected!r} on its last line, found {signature!r}"
+                     + ("" if owner else " (call owner unknown: pass --owner to run.sh, never guess a name)"))
     cc_line = next((l for l in email.splitlines() if re.match(r"^\W*cc\W*:", l, re.I)), "")
     if cc_rules and not cc_line:
         fails.append("drafts/followup-email.md has no Cc: line but cc rules exist")
@@ -187,7 +200,7 @@ def check(run_dir, answers_file="default"):
         if name and not contains(norm(cc_line), norm(name)):
             fails.append(f"rule {i['id']} not applied: {name!r} missing from Cc line")
 
-    # Drafts: marked, and no numbers or prices that neither the notes nor Nelson's answers contain.
+    # Drafts: marked, and no numbers or prices that neither the notes nor the owner's answers contain.
     answers_path = run / "answers.md" if answers_file == "default" else (Path(answers_file) if answers_file else None)
     answers = (parse_answers(answers_path.read_text(encoding="utf-8-sig"))
                if answers_path and answers_path.is_file() else {})
@@ -203,9 +216,9 @@ def check(run_dir, answers_file="default"):
     for num in set(re.findall(r"(?<![A-Za-z$\d])\d+(?:st|nd|rd|th)?\b", email.split(DRAFT_BANNER, 1)[-1])):
         if not contains(evidence_n, num.lower()):
             fails.append(f"drafts/followup-email.md has a number not in notes or answers: {num!r} "
-                         "(dates/amounts need Nelson)")
+                         "(dates/amounts need the call owner)")
 
-    # Answers: anything Nelson answered must be applied, and its assumption markers gone.
+    # Answers: anything the owner answered must be applied, and its assumption markers gone.
     if answers:
         q_by_id = {q["id"]: q for q in questions}
         for qid in answers:
@@ -218,17 +231,16 @@ def check(run_dir, answers_file="default"):
 
 
 def main():
-    args = sys.argv[1:]
-    answers_file = "default"
-    if args[1:2] == ["--no-answers"] and len(args) == 2:
-        answers_file = None
-    elif args[1:2] == ["--answers"] and len(args) == 3:
-        answers_file = args[2]
-    elif len(args) != 1:
-        print("usage: python -I check.py <run_dir> [--answers <owner-answers.md> | --no-answers]")
-        return 2
+    ap = argparse.ArgumentParser(description="Check a maple-call-agent run folder.")
+    ap.add_argument("run_dir")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--answers", help="the owner's answers file as supplied to the runner")
+    g.add_argument("--no-answers", action="store_true", help="ignore any answers.md in the run (none were supplied)")
+    ap.add_argument("--owner", help="name of the call owner; the email must be signed with it (default: [OWNER])")
+    a = ap.parse_args()
+    answers_file = None if a.no_answers else (a.answers or "default")
     try:
-        fails = check(args[0], answers_file)
+        fails = check(a.run_dir, answers_file, a.owner)
     except Exception as e:  # never a traceback: a malformed run is a failed run
         fails = [f"checker could not read the run: {type(e).__name__}: {e}"]
     for f in fails:

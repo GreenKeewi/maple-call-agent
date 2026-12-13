@@ -63,7 +63,7 @@
         "required": ["id", "question", "why", "blocks", "answer"],
         "properties": {
           "id": {"type": "string", "pattern": "^Q[0-9]+$"},
-          "for": {"type": "string", "default": "Nelson"},
+          "for": {"type": "string", "default": "call owner"},
           "question": {"type": "string"},
           "why": {"type": "string", "description": "What changes depending on the answer"},
           "blocks": {"type": "array", "items": {"type": "string"}, "description": "Item ids or draft filenames"},

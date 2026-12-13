@@ -255,7 +255,7 @@ class CheckTests(unittest.TestCase):
         d["questions"][0]["answer"] = "The 22nd."
         self.save(d)
         p = self.run / "drafts" / "followup-email.md"
-        p.write_text(p.read_text(encoding="utf-8") + "\nSee you on the 22nd.\n", encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8").replace("Thanks,", "See you on the 22nd.\nThanks,"), encoding="utf-8")
         code, out = run_check(self.run)
         self.assertEqual(code, 0, out)
 
@@ -277,10 +277,10 @@ class CheckTests(unittest.TestCase):
         c.write_text(c.read_text(encoding="utf-8") + "| budget $20,000 and $50 monthly | F6 |\n", encoding="utf-8")
         e = self.run / "drafts" / "followup-email.md"
         base = e.read_text(encoding="utf-8")
-        e.write_text(base + "\nAt $50 monthly.\n", encoding="utf-8")
+        e.write_text(base.replace("Thanks,", "At $50 monthly.\nThanks,"), encoding="utf-8")
         code, out = run_check(self.run)
         self.assertEqual(code, 0, out)
-        e.write_text(base + "\nAbout $20 then.\n", encoding="utf-8")
+        e.write_text(base.replace("Thanks,", "About $20 then.\nThanks,"), encoding="utf-8")
         code, out = run_check(self.run)
         self.assertEqual(code, 1)
         self.assertIn("$20", out)
@@ -297,7 +297,7 @@ class CheckTests(unittest.TestCase):
         d["questions"][0]["answer"] = "The 22nd."
         self.save(d)
         p = self.run / "drafts" / "followup-email.md"
-        p.write_text(p.read_text(encoding="utf-8") + "\nSee you on the 22nd.\n", encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8").replace("Thanks,", "See you on the 22nd.\nThanks,"), encoding="utf-8")
         code, out = run_check(self.run, "--no-answers")
         self.assertEqual(code, 1)
         self.assertIn("22nd", out)
@@ -310,12 +310,61 @@ class CheckTests(unittest.TestCase):
         d["questions"][0]["answer"] = "The 22nd."
         self.save(d)
         p = self.run / "drafts" / "followup-email.md"
-        p.write_text(p.read_text(encoding="utf-8") + "\nSee you on the 22nd.\n", encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8").replace("Thanks,", "See you on the 22nd.\nThanks,"), encoding="utf-8")
         code, out = run_check(self.run, "--answers", str(owner))
         self.assertEqual(code, 0, out)
         p.write_text(p.read_text(encoding="utf-8").replace("22nd", "30th"), encoding="utf-8")
         code, out = run_check(self.run, "--answers", str(owner))
         self.assertEqual(code, 1)
+
+
+    # --- field test fixes ---
+    def sign(self, name):
+        p = self.run / "drafts" / "followup-email.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("[OWNER]", name), encoding="utf-8")
+
+    def test_unknown_owner_must_sign_placeholder(self):
+        code, out = run_check(self.run)
+        self.assertEqual(code, 0, out)
+        self.sign("Nelson")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("sign", out)
+        self.assertIn("Nelson", out)
+
+    def test_known_owner_must_sign_own_name(self):
+        code, out = run_check(self.run, "--owner", "Nelson")
+        self.assertEqual(code, 1)
+        self.assertIn("sign", out)
+        self.sign("Nelson")
+        code, out = run_check(self.run, "--owner", "Nelson")
+        self.assertEqual(code, 0, out)
+
+    def test_loop_in_phrasing_requires_cc_rule(self):
+        p = self.run / "notes.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("cc her on everything", "loop her in on everything"), encoding="utf-8")
+        d = self.extract()
+        d["items"][1]["source_quote"] = "ann's assistant is Priya, loop her in on everything"
+        d["items"][1].pop("applies_to")
+        self.save(d)
+        c = self.run / "coverage.md"
+        c.write_text(c.read_text(encoding="utf-8").replace("cc her on everything", "loop her in on everything"), encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("email_cc", out)
+
+    def test_copy_of_document_is_not_a_cc_instruction(self):
+        p = self.run / "notes.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("cc her on everything", "she wants a copy of the contract"), encoding="utf-8")
+        d = self.extract()
+        d["items"] = [d["items"][0]]
+        d["facts"].append({"id": "F2", "kind": "person", "text": "Priya", "source_quote": "ann's assistant is Priya, she wants a copy of the contract"})
+        self.save(d)
+        (self.run / "tracker.csv").write_text("id,type\nI1,their_action\n", encoding="utf-8")
+        c = self.run / "coverage.md"
+        c.write_text("| f | ids |\n|---|---|\n| call w/ Ann (CEO), acme, mon | F1 |\n| bob to send docs fri | I1 |\n| ann's assistant is Priya, she wants a copy of the contract | F2 |\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 0, out)
 
 
 if __name__ == "__main__":

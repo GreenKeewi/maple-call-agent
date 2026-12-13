@@ -50,7 +50,7 @@ trust, run it in a container or as a separate user, and recover from a fresh clo
 ## Review channel (the question loop)
 - **Today (headless):** the owner fills in `runs/<run>/answers.md`, then runs
   `./run.sh notes.md --client acme --answers runs/<run>/answers.md`. Answered assumptions disappear from the drafts.
-- **Slack or WhatsApp:** post `questions-for-nelson.md` as a thread, collect replies into `answers.md` (one reply per
+- **Slack or WhatsApp:** post `questions-for-owner.md` as a thread, collect replies into `answers.md` (one reply per
   `Q<n>`), rerun, and post the updated drafts with Approve and Edit buttons. Sending the client email stays a human
   action.
 
