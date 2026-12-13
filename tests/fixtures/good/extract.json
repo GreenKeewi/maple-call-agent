@@ -1,0 +1,13 @@
+{
+  "client": "acme",
+  "items": [
+    {"id": "I1", "type": "their_action", "title": "Bob sends docs", "owner": "Bob", "due": {"raw": "fri", "normalized": null}, "status": "open", "source_quote": "bob to send docs fri", "depends_on": [], "question_ids": ["Q1"]},
+    {"id": "I2", "type": "rule", "title": "CC Priya on everything", "owner": "us", "due": {"raw": "", "normalized": null}, "status": "standing", "source_quote": "ann's assistant is Priya, cc her on everything", "depends_on": [], "question_ids": [], "applies_to": "email_cc", "value": "Priya"}
+  ],
+  "facts": [
+    {"id": "F1", "kind": "person", "text": "Ann is CEO of Acme", "source_quote": "call w/ Ann (CEO), acme, mon"}
+  ],
+  "questions": [
+    {"id": "Q1", "question": "Which Friday?", "why": "chase date", "blocks": ["I1"], "answer": null}
+  ]
+}

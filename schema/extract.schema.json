@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "maple-call-agent extract.json",
+  "description": "One record per call. Every item and fact cites the exact text of notes.md it came from.",
+  "type": "object",
+  "required": ["client", "call", "items", "facts", "questions"],
+  "properties": {
+    "client": {"type": "string"},
+    "call": {
+      "type": "object",
+      "description": "Call metadata. Unknowns stay null and raise a question; never guess.",
+      "properties": {
+        "date_raw": {"type": "string"},
+        "date": {"type": ["string", "null"], "description": "ISO date only if the notes state it"},
+        "attendees": {"type": "array", "items": {"type": "string"}},
+        "topic": {"type": "string"}
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "title", "owner", "due", "status", "source_quote", "depends_on", "question_ids"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^I[0-9]+$"},
+          "type": {"enum": ["our_action", "their_action", "decision", "risk", "rule", "info"]},
+          "title": {"type": "string"},
+          "owner": {"type": ["string", "null"], "description": "Person or side; null if the notes don't say"},
+          "due": {
+            "type": "object",
+            "properties": {
+              "raw": {"type": "string", "description": "Exactly as written in the notes, empty if none"},
+              "normalized": {"type": ["string", "null"], "description": "ISO date only when raw pins it; otherwise null"}
+            }
+          },
+          "status": {"enum": ["open", "waiting_on_them", "blocked", "standing", "done"]},
+          "source_quote": {"type": "string", "description": "Verbatim substring of notes.md"},
+          "depends_on": {"type": "array", "items": {"type": "string"}},
+          "question_ids": {"type": "array", "items": {"type": "string"}},
+          "applies_to": {"type": "string", "description": "rule items only, e.g. email_cc"},
+          "value": {"type": "string", "description": "rule items only, e.g. the name to cc"},
+          "context": {"type": "string", "description": "Why it matters / what's attached, from the full notes"}
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "text", "source_quote"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^F[0-9]+$"},
+          "kind": {"enum": ["person", "org", "system", "constraint", "preference", "project", "uncertainty"]},
+          "text": {"type": "string"},
+          "source_quote": {"type": "string"}
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "why", "blocks", "answer"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^Q[0-9]+$"},
+          "for": {"type": "string", "default": "Nelson"},
+          "question": {"type": "string"},
+          "why": {"type": "string", "description": "What changes depending on the answer"},
+          "blocks": {"type": "array", "items": {"type": "string"}, "description": "Item ids or draft filenames"},
+          "default_if_unanswered": {"type": "string"},
+          "answer": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
