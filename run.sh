@@ -51,7 +51,7 @@ TRUSTED="$(trusted_sum)"
 guard() { [ "$(trusted_sum)" = "$TRUSTED" ] || { echo "agent modified check.py, SKILL.md or the schema: run rejected, restore with git checkout" >&2; exit 4; }; }
 echo "→ run dir: $RUN"
 echo "→ agent:   ${AGENT[*]}"
-"${AGENT[@]}" "$PROMPT" > "$RUN/.agent.log" 2>&1 || { echo "agent command failed (see $RUN/.agent.log)" >&2; exit 3; }
+"${AGENT[@]}" "$PROMPT" < /dev/null > "$RUN/.agent.log" 2>&1 || { echo "agent command failed (see $RUN/.agent.log)" >&2; exit 3; }
 guard
 
 for attempt in $(seq 0 "$MAX_REPAIRS"); do
@@ -63,7 +63,7 @@ for attempt in $(seq 0 "$MAX_REPAIRS"); do
   echo "→ repair pass $((attempt + 1)): sending checker failures back to the agent"
   "${AGENT[@]}" "$PROMPT
 The checker failed on your output. Fix every problem below in place (edit the files; keep everything that was right):
-$(cat "$RUN/.check.log")" >> "$RUN/.agent.log" 2>&1 || { echo "agent command failed (see $RUN/.agent.log)" >&2; exit 3; }
+$(cat "$RUN/.check.log")" < /dev/null >> "$RUN/.agent.log" 2>&1 || { echo "agent command failed (see $RUN/.agent.log)" >&2; exit 3; }
   guard
 done
 echo "✗ checker still failing: review $RUN before using it" >&2
