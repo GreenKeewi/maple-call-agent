@@ -97,5 +97,119 @@ class CheckTests(unittest.TestCase):
         self.assertIn("coverage.md", out)
 
 
+    # --- final review fixes ---
+    def test_whole_notes_quote_cannot_cover_everything(self):
+        d = self.extract()
+        notes = (self.run / "notes.md").read_text(encoding="utf-8").strip()
+        d["facts"].append({"id": "F9", "kind": "project", "text": "all", "source_quote": notes})
+        d["items"] = [i for i in d["items"] if i["type"] == "rule"]
+        self.save(d)
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("too long", out)
+
+    def test_coverage_md_must_map_fragment(self):
+        p = self.run / "coverage.md"
+        p.write_text("\n".join(l for l in p.read_text(encoding="utf-8").splitlines() if "bob" not in l), encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("coverage.md", out)
+        self.assertIn("bob to send docs fri", out)
+
+    def test_due_raw_must_be_in_notes(self):
+        d = self.extract()
+        d["items"][0]["due"] = {"raw": "2026-12-18", "normalized": "2026-12-18"}
+        self.save(d)
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("due.raw", out)
+
+    def test_hedged_due_cannot_be_normalized(self):
+        p = self.run / "notes.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("send docs fri", "send docs fri or maybe next wk"), encoding="utf-8")
+        d = self.extract()
+        d["items"][0]["source_quote"] = "bob to send docs fri or maybe next wk"
+        d["items"][0]["due"] = {"raw": "fri or maybe next wk", "normalized": "2026-12-18"}
+        self.save(d)
+        c = self.run / "coverage.md"
+        c.write_text(c.read_text(encoding="utf-8").replace("| bob to send docs fri |", "| bob to send docs fri or maybe next wk |"), encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("invented date", out)
+
+    def test_number_or_price_in_email_not_in_notes_fails(self):
+        p = self.run / "drafts" / "followup-email.md"
+        p.write_text(p.read_text(encoding="utf-8") + "\nWe'll deliver by Dec 18 for $40k.\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("not in notes", out)
+
+    def test_cc_in_notes_requires_rule(self):
+        d = self.extract()
+        for i in d["items"]:
+            i.pop("applies_to", None)
+        self.save(d)
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("email_cc", out)
+
+    def test_cc_match_is_whole_word_and_allows_bold(self):
+        p = self.run / "drafts" / "followup-email.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("Cc: Priya", "**Cc:** Priyanka"), encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("rule", out)
+        p.write_text(p.read_text(encoding="utf-8").replace("Priyanka", "Priya"), encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 0, out)
+
+    def test_answered_question_must_be_applied(self):
+        (self.run / "answers.md").write_text("## Q1\n*Which Friday?*\nThe 18th.\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("Q1", out)
+        d = self.extract()
+        d["questions"][0]["answer"] = "The 18th."
+        self.save(d)
+        p = self.run / "drafts" / "followup-email.md"
+        p.write_text(p.read_text(encoding="utf-8") + "\nSee you [ASSUMES Q1: friday].\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("ASSUMES Q1", out)
+
+    def test_unanswered_template_is_fine(self):
+        (self.run / "answers.md").write_text("## Q1\n*Which Friday?*\n\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 0, out)
+
+    def test_messy_notes_formats_normalize(self):
+        p = self.run / "notes.md"
+        p.write_text("﻿# Call\n- call w/ Ann (CEO), acme, mon\n* bob to send docs fri\n- ann’s assistant is Priya, cc her on everything\n", encoding="utf-8")
+        d = self.extract()
+        d["facts"].append({"id": "F2", "kind": "project", "text": "heading", "source_quote": "Call"})
+        self.save(d)
+        c = self.run / "coverage.md"
+        c.write_text(c.read_text(encoding="utf-8") + "| Call | F2 |\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 0, out)
+
+    def test_short_fragment_needs_word_boundary(self):
+        p = self.run / "notes.md"
+        p.write_text(p.read_text(encoding="utf-8") + " N.\n", encoding="utf-8")
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("'N'", out)
+
+    def test_malformed_types_fail_cleanly(self):
+        d = self.extract()
+        d["items"][0]["due"] = "fri"
+        d["items"][0]["question_ids"] = None
+        self.save(d)
+        code, out = run_check(self.run)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL:", out)
+        self.assertNotIn("Traceback", out)
+
+
 if __name__ == "__main__":
     unittest.main()
