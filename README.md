@@ -3,6 +3,24 @@
 Raw client-call notes in. Out come a sourced record, a proof that nothing was dropped, the questions the call owner must answer,
 and drafts nobody has sent. Built for the Maple Ventures challenge; designed for every call after it.
 
+## What it does
+Someone takes a client call and writes rough notes. Someone else has to act on them without dropping anything. This tool:
+
+1. **Reads the notes** and turns every line into tracked items (what we owe, what the client owes, decisions, risks, standing
+   rules like "cc Priya") plus background facts (people, systems, constraints), each quoting the exact words it came from.
+2. **Asks before it assumes.** Anything hedged, unowned or undecided ("not in scope I think", "fri or maybe next wk") becomes
+   a short, ranked question for the person who took the call.
+3. **Drafts the follow-up work** (client email, timeline outline, briefs for new requests) without promising dates, prices
+   or scope that nobody agreed to, and sends nothing.
+4. **Proves it.** A plain Python checker fails the run if any piece of the notes is uncovered, a rule like the cc isn't
+   applied, or a date, price or name was made up.
+5. **Folds in answers.** The call owner answers the questions, a rerun updates the record and drafts, and the next call
+   starts from what's known.
+
+Example: Lakeshore CU's notes ([input](examples/lakeshore-notes.md)) become [this run](runs/2026-12-13-lakeshore-cu/).
+Start with `questions-for-owner.md` and `drafts/followup-email.md`. A field test on unseen, messier notes is in
+[docs/field-test-2026-12-13.md](docs/field-test-2026-12-13.md).
+
 ```bash
 ./run.sh examples/lakeshore-notes.md --client lakeshore-cu --owner Nelson     # first pass
 # Nelson answers runs/<run>/answers.md (see examples/lakeshore-answers.sample.md), then:
