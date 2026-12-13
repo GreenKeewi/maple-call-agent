@@ -44,7 +44,7 @@ Follow `schema/extract.schema.json`. In short:
     `"applies_to": "email_cc"` and `"value": "<name>"`.
   - `info`: worth recording, nothing to do (feedback, sentiment).
   Fields: `owner` (null if unstated, which raises a question), `due.raw` copied word for word, `due.normalized` only
-  when the raw text pins an exact date (otherwise null), `depends_on` (item ids), `question_ids`, and `context`: one
+  when the raw text pins the day number, e.g. "the 17th" (otherwise null; a bare weekday needs the call date, so ask), `depends_on` (item ids), `question_ids`, and `context`: one
   line on why it matters, using the rest of the notes.
   Split compound sentences: "X happy with demo but wants Y" is an `info` item plus a `decision` item, and both may quote the same text.
 - `facts[]`: people and roles, orgs, systems, constraints, preferences, project, uncertainties. These make up the
@@ -79,7 +79,8 @@ line for the answer. Never overwrite an existing answers.md.
 - Thank them and recap what was agreed, in their language, not internal jargon.
 - List what we're doing next and what we need from them (their open items), with the dates they gave, and ask them to
   confirm anything ambiguous (such as a meeting date).
-- **Never** commit to a new date, price or scope change. Say what you'll come back with and when the notes allow it.
+- **Never** commit to a new date, price or scope change, and never promise a follow-up on a decision that is still an
+  open question (e.g. "I'll get back to you on cost" while pursuing the work is undecided). Acknowledge the request instead. Say what you'll come back with and when the notes allow it.
   Internal doubts ("not in scope I think") don't go to the client as doubts. Word them neutrally ("we're
   looking at how X fits the current pilot scope").
 - Short: under 200 words.
@@ -93,7 +94,7 @@ What was asked, by whom, what we know, what we'd need to scope or price it, open
 No prices.
 
 ### 8. `tracker.csv`
-Columns: `id,type,title,owner,due_raw,due,status,depends_on,questions,source_quote`, with one row per item.
+Columns: `id,type,title,owner,due_raw,due,status,depends_on,questions,source_quote`, with one row for every item (no omissions).
 
 ## Before you finish
 Re-read `notes.md` fragment by fragment and confirm each one is in a `source_quote`. Confirm every rule is applied
