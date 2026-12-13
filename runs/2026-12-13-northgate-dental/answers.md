@@ -1,30 +1,31 @@
+# Call owner answers
+
 ## Q1
 
-*Are SMS reminders in the current SOW, and if they’re extra, should we scope them separately?*
+*Are SMS reminders already in the SOW, and if they’re outside it, should we scope them separately or defer them?*
 
 
 ## Q2
 
-*Who sends the updated SOW, which year is Jan 8, and what was the date of the Monday call?*
+*Who should confirm the PMS and its API availability, and does the SOW update or any SMS scoping need to wait for that check?*
 
 
 ## Q3
 
-*Who owns the API check, is the system Dentrix, and does the updated SOW wait for the result?*
+*Who on our team should send the updated SOW, and what year does Jan 8 refer to?*
 
 
 ## Q4
 
-*Does the updated SOW wait for Lena’s export, and do you know which month-end she meant?*
+*Who should own reviewing the forwarded email Omar suspected was spam?*
 
 
 ## Q5
 
-*Which month and year did Omar mean by the 14th, if you already know?*
+*Do we know the date Lena meant by “end of month-ish,” and does the SOW update or SMS scoping need to wait for the export?*
 
 
 ## Q6
 
-*Does the forwarded email need internal follow-up, and who would own it?*
-
+*What was the full date of Monday’s call, and do you know which month and year Omar meant by “the 14th”?*
 

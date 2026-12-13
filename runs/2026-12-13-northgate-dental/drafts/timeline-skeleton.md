@@ -1,13 +1,25 @@
 DRAFT - NOT SENT
 
-# Revised timeline outline
+# Northgate Dental Group timeline outline
 
-| Phase | Work and dependencies | Timing |
-| --- | --- | --- |
-| SOW revision and delivery | Send the updated SOW (I5). Confirm whether the SMS scope decision (I2), no-show export (I6), or API check (I7) must happen before delivery. | Jan 8. Year and sender [TBD: waits on I5]. SMS scope [TBD: waits on I2]. |
-| No-show data | Lena exports the last six months of no-show data (I6). Any impact on SOW timing is open. | “end of month-ish”. Export date [TBD: waits on I6]. |
-| Practice management system check | Confirm the system and check whether it has an API (I7). Integration planning depends on the result. | Owner and result [TBD: waits on I7]. |
-| Phase 1 scope and approvals | Use the approved Phase 1 budget (I3). If the revised scope exceeds it, board sign-off is required (I4). SMS reminders depend on the scope decision (I2). | If required, board sign-off timing [TBD: waits on I4]. |
-| Next call | Omar sends the invite (I11). | Tentatively the 14th. Full date [TBD: waits on I11]. |
+## Phase 1 SOW update
 
-The order of the export and API check relative to SOW delivery is open.
+- Send the updated SOW by Jan 8 (I5). Named sender and year [TBD: waits on I5].
+- Resolve whether SMS belongs in the updated SOW (I2). Scope decision [TBD: waits on I2].
+- Phase 1 has $45k approved. Board sign-off is required above that amount (I3, I4).
+
+## Client data and technical checks
+
+- Lena to export the last six months of no-show data around “end of month-ish” (I6). Confirmed delivery date [TBD: waits on I6].
+- Confirm the PMS and API availability (I7). Assigned owner and technical findings [TBD: waits on I7].
+- Order relative to SOW delivery and any SMS scoping is open [TBD: waits on I5] [TBD: waits on I6] [TBD: waits on I7].
+
+## SMS reminders, subject to scope decision
+
+- Inclusion in the SOW or separate scoping [TBD: waits on I2].
+- Technical approach if pursued [TBD: waits on I7].
+- Board sign-off applies if the work would exceed the Phase 1 budget [TBD: waits on I4].
+
+## Next client call
+
+- Omar to send the invite (I10). The 14th is tentative. Confirmed date [TBD: waits on I10].
