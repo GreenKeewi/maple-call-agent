@@ -50,9 +50,15 @@ CHECKER_SRC="$(cat check.py)"   # loaded before any agent runs; executed from me
 # The agent never runs inside the repo. It gets a throwaway workspace holding only the rules and this call's
 # files, and only its outputs (.md/.json/.csv, never notes.md, never a supplied answers.md) are copied back.
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
-# Pristine owner inputs live outside the agent's workspace; the checker reads only these.
-cp "$NOTES" "$WORK/owner-notes.md"
-if [ -n "$ANSWERS" ]; then cp "$ANSWERS" "$WORK/owner-answers.md"; CHECK_ANSWERS=(--answers "$WORK/owner-answers.md"); else CHECK_ANSWERS=(--no-answers); fi
+# The owner's inputs are held in memory (no file the agent could reach) and rewritten into the run dir
+# right before every check; the checker only ever sees these.
+NOTES_SRC="$(cat "$NOTES"; printf x)"; NOTES_SRC="${NOTES_SRC%x}"
+ANSWERS_SRC=""; [ -z "$ANSWERS" ] || { ANSWERS_SRC="$(cat "$ANSWERS"; printf x)"; ANSWERS_SRC="${ANSWERS_SRC%x}"; }
+restore_inputs() {
+  printf '%s' "$NOTES_SRC" > "$RUN/notes.md"
+  [ -z "$ANSWERS" ] || printf '%s' "$ANSWERS_SRC" > "$RUN/answers.md"
+}
+if [ -n "$ANSWERS" ]; then CHECK_ANSWERS=(--answers "$RUN/answers.md"); else CHECK_ANSWERS=(--no-answers); fi
 stage() {
   rm -rf "$WORK/ws"; mkdir -p "$WORK/ws/schema" "$WORK/ws/run/drafts"
   cp SKILL.md "$WORK/ws/"; cp schema/extract.schema.json "$WORK/ws/schema/"
@@ -66,8 +72,7 @@ collect() {
       case "$lower" in ./notes.md) continue ;; ./answers.md) [ -z "$ANSWERS" ] || continue ;; esac
       mkdir -p "$RUN/$(dirname "$f")"; cp "$f" "$RUN/$f"
     done)
-  cp "$WORK/owner-notes.md" "$RUN/notes.md"                     # inputs always restored from the owner's copy
-  [ -z "$ANSWERS" ] || cp "$WORK/owner-answers.md" "$RUN/answers.md"
+  restore_inputs
 }
 # Second layer: refuse a run if anything in the repo changed anyway (an agent CLI escaping its folder).
 if command -v sha256sum >/dev/null 2>&1; then SHA=(sha256sum); else SHA=(shasum -a 256); fi
@@ -76,12 +81,8 @@ repo_sum() {
     [ -d .git ] && find .git/config .git/hooks .git/info -type f -print0 2>/dev/null   # the parts of .git that run code
   } | LC_ALL=C sort -z | xargs -0 "${SHA[@]}" | "${SHA[@]}"
 }
-owner_sum() { cat "$WORK"/owner-* | "${SHA[@]}"; }   # owner copies sit in temp, which some agent sandboxes can write
-BEFORE="$(repo_sum)"; OWNER="$(owner_sum)"
-guard() {
-  [ "$(repo_sum)" = "$BEFORE" ] || { echo "repo files changed during the run: rejected; inspect, then restore from a fresh clone" >&2; exit 4; }
-  [ "$(owner_sum)" = "$OWNER" ] || { echo "owner input copies changed during the run: rejected" >&2; exit 4; }
-}
+BEFORE="$(repo_sum)"
+guard() { [ "$(repo_sum)" = "$BEFORE" ] || { echo "repo files changed during the run: rejected; inspect, then restore from a fresh clone" >&2; exit 4; }; }
 
 PROMPT="Read SKILL.md and schema/extract.schema.json in the current directory and follow SKILL.md exactly for this call.
 Run directory: run/   Client slug: $CLIENT
@@ -100,6 +101,7 @@ echo "→ run dir: $RUN"
 echo "→ agent:   ${AGENT[*]}"
 stage; agent "$PROMPT"
 for attempt in $(seq 0 "$MAX_REPAIRS"); do
+  restore_inputs
   if "$PY" -I -c "$CHECKER_SRC" "$RUN" "${CHECK_ANSWERS[@]}" > "$RUN/.check.log"; then
     cat "$RUN/.check.log"; echo "✓ done: $RUN"; exit 0
   fi
