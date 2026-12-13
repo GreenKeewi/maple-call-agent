@@ -22,7 +22,9 @@ section is the integration plan.
 | Local model | any ACP or OpenAI-compatible CLI, e.g. OpenCode with Ollama | Notes never leave the machine. Use a model with tool calling and 64k or more of context. Smaller models miss items more often, and `check.py` catches those misses. |
 
 Whatever the model, `check.py` decides whether a run counts. Failures go back to the agent once
-(`MAX_REPAIRS=1`). A run that changes `check.py`, `SKILL.md` or the schema is rejected (exit 4).
+(`MAX_REPAIRS=1`). A run that changes any file outside `runs/`, or `.git` config, hooks or info, is rejected (exit 4).
+Residual risk: git's object store isn't fingerprinted, so after a rejected run recover from a fresh clone, not `git checkout`.
+For notes you don't trust, run the agent in a sandbox where only `runs/` is writable (a container, or a separate user).
 
 ## Where it runs
 - **Local:** `./run.sh notes.md --client acme`. Done.

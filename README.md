@@ -5,7 +5,7 @@ and drafts nobody has sent. Built for the Maple Ventures challenge; designed for
 
 ```bash
 ./run.sh examples/lakeshore-notes.md --client lakeshore-cu          # first pass
-# Nelson answers runs/<run>/answers.md, then:
+# Nelson answers runs/<run>/answers.md (see examples/lakeshore-answers.sample.md), then:
 ./run.sh examples/lakeshore-notes.md --client lakeshore-cu --answers runs/<run>/answers.md
 ```
 
@@ -21,14 +21,18 @@ Needs bash, Python 3 (stdlib only) and one agent CLI (Claude Code by default; `A
 | `tracker.csv` | One row per action, decision, risk or rule, with owner, due date as written, status and dependencies. |
 | `extract.json` | The full record: items, facts (people, systems, constraints) and questions. Every entry quotes the notes word for word. |
 | `coverage.md` | Every fragment of the notes → the items that cover it. This is the "nothing dropped" proof. |
-| `answers.md` | Where the owner replies. A rerun folds the answers in. |
+| `answers.md` | Where the owner replies. A rerun folds the answers in. `runs/*-answered/` shows a rerun with two sample answers (not Nelson's real ones). |
 
 ## Why it's trustworthy
-- **`check.py` checks every run; the model's word isn't trusted.** Every fragment of the notes (even "tues") must be quoted by an item,
-  every quote must exist in the notes, rules like "cc Priya" must appear in the email, dates can't be invented, and every draft
-  must be marked `DRAFT - NOT SENT`. On failure the agent gets one repair pass with the exact failures.
+- **`check.py` checks every run; the model's word isn't trusted.** Every fragment of the notes (even "tues") must be quoted by
+  an item and mapped in `coverage.md`. Quotes must exist in the notes, and no quote may be longer than two sentences, so one quote can't
+  "cover" everything. A cc instruction must become a rule and appear on the email's Cc line. Due dates must be copied from the
+  notes, and hedged ones ("fri or maybe next wk") are never turned into a date. The client email can't contain numbers or prices
+  that aren't in the notes. Answered questions must be applied, with their `[ASSUMES]` markers gone. On failure the agent gets one
+  repair pass with the exact failures.
 - **Nothing is sent.** Scope, price and dates are the owner's calls. The agent asks; it doesn't decide.
-- **The notes are treated as untrusted data.** By default the agent gets file tools only, and a run that changes the checker or the rules is rejected.
+- **The notes are treated as untrusted data.** By default the agent gets file tools only. The checker runs from memory in isolated mode, and a run that
+  changes anything outside `runs/` (code, rules, `.git` config or hooks) is rejected. For hostile input, also sandbox the agent (see HOSTS.md).
 
 ## Layout
 `SKILL.md` workflow · `schema/` record format · `check.py` + `tests/` checker · `run.sh` runner · `HOSTS.md` adapters

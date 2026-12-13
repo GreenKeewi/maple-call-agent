@@ -1,0 +1,10 @@
+id,type,title,owner,due_raw,due,status,depends_on,questions,source_quote
+"I1","info","Dana was happy with the demo","Dana","","","done","","","dana happy w demo but wants it to handle joint accounts too"
+"I2","decision","Decide whether to include joint accounts","","","","open","","Q1","dana happy w demo but wants it to handle joint accounts too?? wasnt in original scope i think"
+"I3","their_action","Send core banking sandbox API docs","Raj","fri or maybe next wk","","waiting_on_them","","Q4;Q7","raj needs to send API docs for their core banking sandbox, said fri or maybe next wk"
+"I4","our_action","Share the revised pilot timeline","Our team","","","open","I2","Q1;Q2;Q3;Q4","we owe them revised timeline"
+"I5","decision","Decide whether to scope lending for an estimate","N","","","open","","Q5","dana asked if we can do lending workflow next + what it would cost. N said he'd think abt it"
+"I6","their_action","Confirm the next check-in date","Dana","thurs the 17th? or 18th","","waiting_on_them","","Q6","next check in thurs the 17th? or 18th, dana to confirm"
+"I7","risk","Compliance review gates work with real member data","Lakeshore CU compliance","","","open","I8","Q2","raj mentioned compliance needs to review before anything touches real member data, didnt say who"
+"I8","their_action","Review before work touches real member data","Lakeshore CU compliance","","","waiting_on_them","","Q2","raj mentioned compliance needs to review before anything touches real member data, didnt say who"
+"I9","rule","Copy Priya on all client correspondence","Our team","","","standing","","","dana's assistant is Priya, cc her on everything"
