@@ -1,0 +1,417 @@
+{
+  "client": "lakeshore-cu",
+  "call": {
+    "date_raw": "tues",
+    "date": null,
+    "attendees": [
+      "Dana",
+      "Raj"
+    ],
+    "topic": "Member onboarding pilot"
+  },
+  "items": [
+    {
+      "id": "I1",
+      "type": "info",
+      "title": "Dana was happy with the pilot demo",
+      "owner": "Dana",
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "done",
+      "source_quote": "dana happy w demo but wants it to handle joint accounts too",
+      "depends_on": [],
+      "question_ids": [],
+      "context": "Dana separately asked for joint-account support."
+    },
+    {
+      "id": "I2",
+      "type": "decision",
+      "title": "Treat joint accounts as a separate change request",
+      "owner": "Our team",
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "done",
+      "source_quote": "dana happy w demo but wants it to handle joint accounts too?? wasnt in original scope i think",
+      "depends_on": [],
+      "question_ids": [
+        "Q1"
+      ],
+      "context": "Nelson confirmed joint accounts were outside the original scope and must stay out of the pilot timeline pending Dana’s approval."
+    },
+    {
+      "id": "I3",
+      "type": "our_action",
+      "title": "Scope the joint-account change separately",
+      "owner": "Our team",
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "open",
+      "source_quote": "dana happy w demo but wants it to handle joint accounts too?? wasnt in original scope i think",
+      "depends_on": [
+        "I2"
+      ],
+      "question_ids": [
+        "Q1"
+      ],
+      "context": "Define the change before seeking Dana’s approval."
+    },
+    {
+      "id": "I4",
+      "type": "their_action",
+      "title": "Approve the joint-account change before adding it to the pilot timeline",
+      "owner": "Dana",
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "waiting_on_them",
+      "source_quote": "dana happy w demo but wants it to handle joint accounts too?? wasnt in original scope i think",
+      "depends_on": [
+        "I3"
+      ],
+      "question_ids": [
+        "Q1"
+      ],
+      "context": "Dana’s approval is required if the change goes forward. Separate scoping comes first."
+    },
+    {
+      "id": "I5",
+      "type": "their_action",
+      "title": "Send core banking sandbox API docs",
+      "owner": "Raj",
+      "due": {
+        "raw": "fri or maybe next wk",
+        "normalized": null
+      },
+      "status": "waiting_on_them",
+      "source_quote": "raj needs to send API docs for their core banking sandbox, said fri or maybe next wk",
+      "depends_on": [],
+      "question_ids": [
+        "Q4",
+        "Q7"
+      ],
+      "context": "Raj gave two delivery windows. Receipt affects sandbox preparation."
+    },
+    {
+      "id": "I6",
+      "type": "our_action",
+      "title": "Prepare and share the revised member onboarding pilot timeline",
+      "owner": null,
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "open",
+      "source_quote": "we owe them revised timeline",
+      "depends_on": [],
+      "question_ids": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4"
+      ],
+      "context": "We owe the revised timeline. The owner, send date, and order relative to API docs are open."
+    },
+    {
+      "id": "I7",
+      "type": "decision",
+      "title": "Decide whether to pursue the lending workflow",
+      "owner": "N",
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "open",
+      "source_quote": "dana asked if we can do lending workflow next + what it would cost. N said he'd think abt it",
+      "depends_on": [],
+      "question_ids": [
+        "Q5"
+      ],
+      "context": "Dana asked if lending could be next. N said they would think about it."
+    },
+    {
+      "id": "I8",
+      "type": "decision",
+      "title": "Decide whether to scope lending for a cost estimate",
+      "owner": "N",
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "blocked",
+      "source_quote": "dana asked if we can do lending workflow next + what it would cost. N said he'd think abt it",
+      "depends_on": [
+        "I7"
+      ],
+      "question_ids": [
+        "Q5"
+      ],
+      "context": "Dana asked what lending would cost. Estimating depends on a decision to pursue scoping."
+    },
+    {
+      "id": "I9",
+      "type": "their_action",
+      "title": "Confirm the next check-in",
+      "owner": "Dana",
+      "due": {
+        "raw": "thurs the 17th",
+        "normalized": null
+      },
+      "status": "waiting_on_them",
+      "source_quote": "next check in thurs the 17th? or 18th, dana to confirm",
+      "depends_on": [],
+      "question_ids": [
+        "Q6",
+        "Q7"
+      ],
+      "context": "The notes also floated the 18th. Nelson confirmed Thursday the 17th as the proposed day. Dana’s confirmation and the full calendar date are pending."
+    },
+    {
+      "id": "I10",
+      "type": "risk",
+      "title": "Gate all use of real member data on compliance review",
+      "owner": "Lakeshore CU compliance",
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "blocked",
+      "source_quote": "raj mentioned compliance needs to review before anything touches real member data, didnt say who",
+      "depends_on": [
+        "I11"
+      ],
+      "question_ids": [
+        "Q2"
+      ],
+      "context": "Raj said compliance must review before real member data is touched. Sandbox overlap is open."
+    },
+    {
+      "id": "I11",
+      "type": "their_action",
+      "title": "Complete compliance review before real member data is used",
+      "owner": "Lakeshore CU compliance",
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "waiting_on_them",
+      "source_quote": "raj mentioned compliance needs to review before anything touches real member data, didnt say who",
+      "depends_on": [],
+      "question_ids": [
+        "Q2"
+      ],
+      "context": "The reviewer and review lead time are unknown."
+    },
+    {
+      "id": "I12",
+      "type": "rule",
+      "title": "Copy Priya on every email to Lakeshore CU",
+      "owner": "Our team",
+      "due": {
+        "raw": "",
+        "normalized": null
+      },
+      "status": "standing",
+      "source_quote": "dana's assistant is Priya, cc her on everything",
+      "depends_on": [],
+      "question_ids": [],
+      "context": "Priya is Dana’s assistant and must be copied on every email.",
+      "applies_to": "email_cc",
+      "value": "Priya"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "kind": "person",
+      "text": "Dana is the COO and attended the call.",
+      "source_quote": "call w/ Dana (COO) + Raj (IT lead), lakeshore CU, tues"
+    },
+    {
+      "id": "F2",
+      "kind": "person",
+      "text": "Raj is the IT lead and attended the call.",
+      "source_quote": "call w/ Dana (COO) + Raj (IT lead), lakeshore CU, tues"
+    },
+    {
+      "id": "F3",
+      "kind": "org",
+      "text": "The client is Lakeshore CU.",
+      "source_quote": "lakeshore CU"
+    },
+    {
+      "id": "F4",
+      "kind": "uncertainty",
+      "text": "The call was on a Tuesday. The calendar date is unknown.",
+      "source_quote": "tues"
+    },
+    {
+      "id": "F5",
+      "kind": "project",
+      "text": "The call covered the member onboarding pilot.",
+      "source_quote": "went over member onboarding pilot"
+    },
+    {
+      "id": "F6",
+      "kind": "preference",
+      "text": "Dana wants the pilot to handle joint accounts.",
+      "source_quote": "dana happy w demo but wants it to handle joint accounts too"
+    },
+    {
+      "id": "F7",
+      "kind": "constraint",
+      "text": "Nelson confirmed joint accounts were outside the original pilot scope.",
+      "source_quote": "wasnt in original scope i think"
+    },
+    {
+      "id": "F8",
+      "kind": "system",
+      "text": "Lakeshore CU has a core banking sandbox.",
+      "source_quote": "raj needs to send API docs for their core banking sandbox, said fri or maybe next wk"
+    },
+    {
+      "id": "F9",
+      "kind": "project",
+      "text": "Dana asked whether a lending workflow could come next and what it would cost.",
+      "source_quote": "dana asked if we can do lending workflow next + what it would cost. N said he'd think abt it"
+    },
+    {
+      "id": "F10",
+      "kind": "uncertainty",
+      "text": "The identity of N is unconfirmed. N said they would think about lending.",
+      "source_quote": "dana asked if we can do lending workflow next + what it would cost. N said he'd think abt it"
+    },
+    {
+      "id": "F11",
+      "kind": "constraint",
+      "text": "Compliance review is required before touching real member data.",
+      "source_quote": "raj mentioned compliance needs to review before anything touches real member data, didnt say who"
+    },
+    {
+      "id": "F12",
+      "kind": "person",
+      "text": "Priya is Dana’s assistant.",
+      "source_quote": "dana's assistant is Priya, cc her on everything"
+    },
+    {
+      "id": "F13",
+      "kind": "uncertainty",
+      "text": "Nelson identified Thursday the 17th as the proposed check-in. Dana’s confirmation and the full date are pending.",
+      "source_quote": "next check in thurs the 17th? or 18th, dana to confirm"
+    },
+    {
+      "id": "F14",
+      "kind": "uncertainty",
+      "text": "The compliance reviewer and review lead time are unknown.",
+      "source_quote": "raj mentioned compliance needs to review before anything touches real member data, didnt say who"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "for": "Nelson",
+      "question": "Were joint accounts in the original pilot scope, and who should decide whether to include them now?",
+      "why": "This determines whether joint accounts go in the revised timeline and whose approval is needed.",
+      "blocks": [
+        "I2",
+        "I3",
+        "I4",
+        "I6",
+        "drafts/followup-email.md",
+        "drafts/timeline-skeleton.md",
+        "drafts/joint-accounts-brief.md"
+      ],
+      "default_if_unanswered": "Keep joint accounts out of pilot dates until scope and approval are resolved.",
+      "answer": "Not in the original scope. Treat it as a change request: scope it separately and keep it out of the pilot timeline until Dana approves the change."
+    },
+    {
+      "id": "Q2",
+      "for": "Nelson",
+      "question": "Can sandbox work proceed while compliance review is pending, and do you know the reviewer or their lead time?",
+      "why": "This determines which sandbox activities can overlap review and when work with real data can begin.",
+      "blocks": [
+        "I6",
+        "I10",
+        "I11",
+        "drafts/followup-email.md",
+        "drafts/timeline-skeleton.md"
+      ],
+      "default_if_unanswered": "Leave sandbox overlap TBD, gate use of real data on review, and ask for the reviewer and lead time.",
+      "answer": null
+    },
+    {
+      "id": "Q3",
+      "for": "Nelson",
+      "question": "Who owns the revised timeline, and when did we say we would share it, if a date was given?",
+      "why": "The owner is needed to assign the work. A date already given would belong in the follow-up.",
+      "blocks": [
+        "I6",
+        "drafts/followup-email.md",
+        "drafts/timeline-skeleton.md"
+      ],
+      "default_if_unanswered": "Leave owner and send date TBD and recap that the revised timeline is owed.",
+      "answer": null
+    },
+    {
+      "id": "Q4",
+      "for": "Nelson",
+      "question": "Should we share the revised timeline before Raj sends the sandbox docs, and did he narrow his Friday or next-week estimate?",
+      "why": "This determines if the timeline handoff waits on the docs and whether one delivery window can be cited.",
+      "blocks": [
+        "I5",
+        "I6",
+        "drafts/followup-email.md",
+        "drafts/timeline-skeleton.md"
+      ],
+      "default_if_unanswered": "Leave handoff order TBD, keep both delivery windows, and ask Raj to confirm.",
+      "answer": null
+    },
+    {
+      "id": "Q5",
+      "for": "Nelson",
+      "question": "Are you the N in the notes, and should we scope lending for an estimate or acknowledge the request for now?",
+      "why": "This assigns the lending decision and determines whether we can start scoping for an estimate.",
+      "blocks": [
+        "I7",
+        "I8",
+        "drafts/followup-email.md",
+        "drafts/lending-workflow-brief.md"
+      ],
+      "default_if_unanswered": "Keep N as recorded and acknowledge the request without promising scoping or an estimate.",
+      "answer": null
+    },
+    {
+      "id": "Q6",
+      "for": "Nelson",
+      "question": "Was the proposed check-in Thursday the 17th or Friday the 18th, if you already know which Dana meant?",
+      "why": "If the 17th is Thursday, the 18th would be Friday. The answer gives Dana one proposed day to confirm.",
+      "blocks": [
+        "I9",
+        "drafts/followup-email.md",
+        "drafts/timeline-skeleton.md"
+      ],
+      "default_if_unanswered": "Ask Dana to confirm the day before treating either as firm.",
+      "answer": "Thursday the 17th."
+    },
+    {
+      "id": "Q7",
+      "for": "Nelson",
+      "question": "What was the calendar date of the Tuesday call?",
+      "why": "This could anchor Raj’s relative delivery windows and help establish the month and year of the check-in.",
+      "blocks": [
+        "I5",
+        "I9",
+        "drafts/followup-email.md",
+        "drafts/timeline-skeleton.md"
+      ],
+      "default_if_unanswered": "Keep the stated dates as written and leave normalized dates blank.",
+      "answer": null
+    }
+  ]
+}

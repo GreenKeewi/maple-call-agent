@@ -17,14 +17,15 @@ section is the integration plan.
 ## Model: any agent CLI that takes a prompt
 | Model or CLI | `AGENT_CMD` | Notes |
 |---|---|---|
-| Claude Code (default) | *(unset)* | Uses your Claude plan. Restricted to file tools (`Read,Write,Edit,Glob,Grep`) with no shell or web access. For unattended runs (VPS, cron), run `claude setup-token` and set `CLAUDE_CODE_OAUTH_TOKEN`, because interactive logins expire. |
+| Claude Code (default) | *(unset)* | Uses your Claude plan. `--restricted --strict-mcp-config --tools Read,Write,Edit,Glob,Grep`: no shell, web or MCP tools (so no mail connectors), file tools confined to the workspace. For unattended runs (VPS, cron), run `claude setup-token` and set `CLAUDE_CODE_OAUTH_TOKEN`, because interactive logins expire. |
 | Codex | `codex exec -s workspace-write --skip-git-repo-check` | The example run in `runs/` was produced this way. |
 | Local model | any ACP or OpenAI-compatible CLI, e.g. OpenCode with Ollama | Notes never leave the machine. Use a model with tool calling and 64k or more of context. Smaller models miss items more often, and `check.py` catches those misses. |
 
-Whatever the model, `check.py` decides whether a run counts. Failures go back to the agent once
-(`MAX_REPAIRS=1`). A run that changes any file outside `runs/`, or `.git` config, hooks or info, is rejected (exit 4).
-Residual risk: git's object store isn't fingerprinted, so after a rejected run recover from a fresh clone, not `git checkout`.
-For notes you don't trust, run the agent in a sandbox where only `runs/` is writable (a container, or a separate user).
+Whatever the model, `check.py` decides whether a run counts. Failures go back to the agent once (`MAX_REPAIRS=1`).
+The agent always works in a throwaway workspace, not in the repo, and the checker verifies against the owner's own copies of the
+notes and answers. A run that changes repo files, `.git` config or hooks, or those owner copies is rejected (exit 4).
+Residual risk: an agent CLI that ignores its own folder sandbox could still reach other files on the machine. For notes you don't
+trust, run it in a container or as a separate user, and recover from a fresh clone after a rejected run.
 
 ## Where it runs
 - **Local:** `./run.sh notes.md --client acme`. Done.

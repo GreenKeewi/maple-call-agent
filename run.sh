@@ -76,8 +76,12 @@ repo_sum() {
     [ -d .git ] && find .git/config .git/hooks .git/info -type f -print0 2>/dev/null   # the parts of .git that run code
   } | LC_ALL=C sort -z | xargs -0 "${SHA[@]}" | "${SHA[@]}"
 }
-BEFORE="$(repo_sum)"
-guard() { [ "$(repo_sum)" = "$BEFORE" ] || { echo "repo files changed during the run: rejected; inspect, then restore from a fresh clone" >&2; exit 4; }; }
+owner_sum() { cat "$WORK"/owner-* | "${SHA[@]}"; }   # owner copies sit in temp, which some agent sandboxes can write
+BEFORE="$(repo_sum)"; OWNER="$(owner_sum)"
+guard() {
+  [ "$(repo_sum)" = "$BEFORE" ] || { echo "repo files changed during the run: rejected; inspect, then restore from a fresh clone" >&2; exit 4; }
+  [ "$(owner_sum)" = "$OWNER" ] || { echo "owner input copies changed during the run: rejected" >&2; exit 4; }
+}
 
 PROMPT="Read SKILL.md and schema/extract.schema.json in the current directory and follow SKILL.md exactly for this call.
 Run directory: run/   Client slug: $CLIENT

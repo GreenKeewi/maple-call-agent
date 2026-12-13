@@ -31,8 +31,11 @@ Needs bash, Python 3 (stdlib only) and one agent CLI (Claude Code by default; `A
   that aren't in the notes. Answered questions must be applied, with their `[ASSUMES]` markers gone. On failure the agent gets one
   repair pass with the exact failures.
 - **Nothing is sent.** Scope, price and dates are the owner's calls. The agent asks; it doesn't decide.
-- **The notes are treated as untrusted data.** By default the agent gets file tools only. The checker runs from memory in isolated mode, and a run that
-  changes anything outside `runs/` (code, rules, `.git` config or hooks) is rejected. For hostile input, also sandbox the agent (see HOSTS.md).
+- **The notes are treated as untrusted data, and the agent is contained.** It never runs inside the repo: `run.sh` gives it a
+  throwaway workspace with only the rules and this call's files, and copies back only its outputs. The default Claude Code
+  agent runs in `--restricted` mode with no MCP servers and file tools only. The checker is loaded into memory before the agent
+  starts. It checks against the owner's own copies of the notes and answers, so an agent-written `answers.md` never counts.
+  A run that changes repo files, `.git` config or hooks, or the owner copies is rejected (exit 4).
 
 ## Layout
 `SKILL.md` workflow · `schema/` record format · `check.py` + `tests/` checker · `run.sh` runner · `HOSTS.md` adapters

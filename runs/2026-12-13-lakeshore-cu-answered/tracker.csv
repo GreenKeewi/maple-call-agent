@@ -1,0 +1,13 @@
+id,type,title,owner,due_raw,due,status,depends_on,questions,source_quote
+I1,info,Dana was happy with the pilot demo,Dana,,,done,,,dana happy w demo but wants it to handle joint accounts too
+I2,decision,Treat joint accounts as a separate change request,Our team,,,done,,Q1,dana happy w demo but wants it to handle joint accounts too?? wasnt in original scope i think
+I3,our_action,Scope the joint-account change separately,Our team,,,open,I2,Q1,dana happy w demo but wants it to handle joint accounts too?? wasnt in original scope i think
+I4,their_action,Approve the joint-account change before adding it to the pilot timeline,Dana,,,waiting_on_them,I3,Q1,dana happy w demo but wants it to handle joint accounts too?? wasnt in original scope i think
+I5,their_action,Send core banking sandbox API docs,Raj,fri or maybe next wk,,waiting_on_them,,"Q4, Q7","raj needs to send API docs for their core banking sandbox, said fri or maybe next wk"
+I6,our_action,Prepare and share the revised member onboarding pilot timeline,,,,open,,"Q1, Q2, Q3, Q4",we owe them revised timeline
+I7,decision,Decide whether to pursue the lending workflow,N,,,open,,Q5,dana asked if we can do lending workflow next + what it would cost. N said he'd think abt it
+I8,decision,Decide whether to scope lending for a cost estimate,N,,,blocked,I7,Q5,dana asked if we can do lending workflow next + what it would cost. N said he'd think abt it
+I9,their_action,Confirm the next check-in,Dana,thurs the 17th,,waiting_on_them,,"Q6, Q7","next check in thurs the 17th? or 18th, dana to confirm"
+I10,risk,Gate all use of real member data on compliance review,Lakeshore CU compliance,,,blocked,I11,Q2,"raj mentioned compliance needs to review before anything touches real member data, didnt say who"
+I11,their_action,Complete compliance review before real member data is used,Lakeshore CU compliance,,,waiting_on_them,,Q2,"raj mentioned compliance needs to review before anything touches real member data, didnt say who"
+I12,rule,Copy Priya on every email to Lakeshore CU,Our team,,,standing,,,"dana's assistant is Priya, cc her on everything"
