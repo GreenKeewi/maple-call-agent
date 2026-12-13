@@ -1,2 +1,4 @@
 .superpowers/
 __pycache__/
+runs/*/.agent.log
+runs/*/.check.log
