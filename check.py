@@ -104,7 +104,9 @@ def check_shapes(items, facts, questions):
     return fails
 
 
-def check(run_dir):
+def check(run_dir, answers_file="default"):
+    """answers_file: "default" = <run>/answers.md (manual use); None = no owner answers;
+    a path = the owner's answers as supplied to the runner (an agent-written answers.md is then ignored)."""
     run = Path(run_dir)
     fails = [f"missing file {f}" for f in REQUIRED_FILES if not (run / f).is_file()]
     if fails:
@@ -186,8 +188,9 @@ def check(run_dir):
             fails.append(f"rule {i['id']} not applied: {name!r} missing from Cc line")
 
     # Drafts: marked, and no numbers or prices that neither the notes nor Nelson's answers contain.
-    answers_path = run / "answers.md"
-    answers = parse_answers(answers_path.read_text(encoding="utf-8-sig")) if answers_path.is_file() else {}
+    answers_path = run / "answers.md" if answers_file == "default" else (Path(answers_file) if answers_file else None)
+    answers = (parse_answers(answers_path.read_text(encoding="utf-8-sig"))
+               if answers_path and answers_path.is_file() else {})
     evidence_raw = notes.translate(CURLY) + "\n" + "\n".join(answers.values())
     evidence_n = norm(evidence_raw)
     drafts = {d.name: d.read_text(encoding="utf-8-sig") for d in sorted((run / "drafts").glob("*.md"))}
@@ -215,11 +218,17 @@ def check(run_dir):
 
 
 def main():
-    if len(sys.argv) != 2:
-        print("usage: python -I check.py <run_dir>")
+    args = sys.argv[1:]
+    answers_file = "default"
+    if args[1:2] == ["--no-answers"] and len(args) == 2:
+        answers_file = None
+    elif args[1:2] == ["--answers"] and len(args) == 3:
+        answers_file = args[2]
+    elif len(args) != 1:
+        print("usage: python -I check.py <run_dir> [--answers <owner-answers.md> | --no-answers]")
         return 2
     try:
-        fails = check(sys.argv[1])
+        fails = check(args[0], answers_file)
     except Exception as e:  # never a traceback: a malformed run is a failed run
         fails = [f"checker could not read the run: {type(e).__name__}: {e}"]
     for f in fails:

@@ -2,14 +2,12 @@ DRAFT - NOT SENT
 
 # Lending workflow
 
-Dana asked whether we could build a lending workflow next and what it would cost. N said he would think about it (I5).
+Dana asked whether we could do a lending workflow next and what it would cost. N said he would consider it (I5).
 
-## Inputs for scoping
+If Nelson elects to explore it, clarify which lending products and steps Dana wants covered, who uses the workflow, which systems it needs to connect to, and what compliance review applies. Those inputs would define the work before any estimate.
 
-- Confirm who will lead the response and whether to pursue scoping (Q5).
-- If we proceed, ask Dana which steps the workflow should cover, who uses it, and what outcome she wants.
-- Identify required integrations, data access, and any applicable compliance review before preparing an estimate.
+**Open question** — Was N Nelson, and should we explore or defer the request (Q2)?
 
-## Suggested next step
+**Suggested next step** — Confirm who owns the decision and whether to pursue it before proposing any work.
 
-Acknowledge Dana's request and resolve Q5. If the team decides to pursue it, use a scoping conversation to gather the inputs for an estimate.
+[ASSUMES Q2: The follow-up acknowledges the request while the pursuit decision is open.]

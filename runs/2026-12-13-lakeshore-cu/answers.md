@@ -1,35 +1,29 @@
 ## Q1
 
-*Were joint accounts in the original pilot scope, and who should decide whether to include them now?*
+*Who owns the joint-account scope decision, and should the revised timeline treat it as part of the original pilot?*
 
 
 ## Q2
 
-*Can sandbox work proceed while compliance review is pending, and do you know the reviewer or their lead time?*
+*Was ‘N’ you, and should we explore or defer Dana’s lending workflow and cost request?*
 
 
 ## Q3
 
-*Who owns the revised timeline, and when did we say we would share it, if a date was given?*
+*Who should send the revised timeline, by when, and can it go out before Raj’s API docs arrive?*
 
 
 ## Q4
 
-*Should we share the revised timeline before Raj sends the sandbox docs, and did he narrow his Friday or next-week estimate?*
+*What was the calendar date of the Tuesday call, and did you capture which date Dana meant for the check-in?*
 
 
 ## Q5
 
-*Are you the N in the notes, and should we scope lending for an estimate or acknowledge the request for now?*
+*Did Raj give a firm date for the sandbox API docs?*
 
 
 ## Q6
 
-*Was the proposed check-in Thursday the 17th or Friday the 18th, if you already know which Dana meant?*
-
-
-## Q7
-
-*What was the calendar date of the Tuesday call?*
-
+*Who on our side tracks compliance, and do sandbox-only work or the revised timeline need to wait for the review?*
 

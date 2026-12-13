@@ -5,11 +5,11 @@ Subject: Member onboarding pilot follow-up
 
 Hi Dana and Raj,
 
-Thanks for walking through the member onboarding pilot with me. Dana, I'm glad you liked the demo. We'll put together a revised timeline and look at how joint accounts fit into the pilot.
+Thanks for walking through the onboarding pilot with us. Glad the demo landed well, Dana. We’ll send a revised pilot timeline. I’ve noted your requests for joint-account support and for a lending workflow and what it might cost.
 
-Raj, you mentioned Friday or sometime next week for the core banking sandbox API docs. Could you confirm when you expect to send them? Could you also let us know who will handle the compliance review and how much time they'll need? We'll plan for the review before anything touches real member data.
+Raj, could you confirm whether you expect to send the core banking sandbox API docs Friday or next week? Could you also let us know who will handle the compliance review and when they expect to review? We’ll keep real member data out of the pilot until that review takes place.
 
-Dana, could you confirm whether our next check-in is on the 17th or the 18th? Thanks for asking about the lending workflow. We'll consider what it would take and what we'd need to estimate the cost.
+Dana, could you confirm the weekday and date for our next check-in? I have Thursday the 17th or the 18th in my notes.
 
 Thanks,
 Nelson

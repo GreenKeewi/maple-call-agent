@@ -2,56 +2,48 @@
 
 ## Q1
 
-Were joint accounts in the original pilot scope, and who should decide whether to include them now?
+Who owns the joint-account scope decision, and should the revised timeline treat it as part of the original pilot?
 
-**Why it matters**  Including them changes the work reflected in the revised timeline.
-**Blocks**  I2, I4, drafts/followup-email.md, drafts/timeline-skeleton.md, drafts/joint-accounts-brief.md
-**Until answered**  Keep joint accounts under review and leave them out of delivery commitments.
+- **Why it matters** — The answer determines whether the timeline needs joint-account work and whether the client can be told it is included.
+- **Blocks** — I2, I4, drafts/timeline-skeleton.md, drafts/joint-accounts-brief.md, drafts/followup-email.md
+- **Default** — Leave joint-account work conditional and acknowledge the request in the email.
 
 ## Q2
 
-Can sandbox work proceed while compliance review is pending, and do you know the reviewer or their lead time?
+Was ‘N’ you, and should we explore or defer Dana’s lending workflow and cost request?
 
-**Why it matters**  The sequence determines when we can schedule sandbox work and what details we need from Lakeshore CU.
-**Blocks**  I4, I7, I8, drafts/followup-email.md, drafts/timeline-skeleton.md
-**Until answered**  Leave the sequence open, ask for the review details, and keep real-member-data work gated.
+- **Why it matters** — This confirms who owns the decision and whether to start scoping lending.
+- **Blocks** — I5, drafts/lending-workflow-brief.md, drafts/followup-email.md
+- **Default** — Record N as written and acknowledge the request in the email without a proposal or pricing commitment.
 
 ## Q3
 
-Who owns the revised timeline, and when did we say we would share it, if a date was given?
+Who should send the revised timeline, by when, and can it go out before Raj’s API docs arrive?
 
-**Why it matters**  The tracker needs a named owner. The follow-up can mention a date if one was agreed.
-**Blocks**  I4, drafts/followup-email.md, drafts/timeline-skeleton.md
-**Until answered**  Keep ownership at team level and leave the send date open.
+- **Why it matters** — This sets the internal owner and delivery date and determines whether the timeline can use provisional integration details.
+- **Blocks** — I3, I4, drafts/timeline-skeleton.md, drafts/followup-email.md
+- **Default** — Keep delivery ownership with our team and the delivery date open. Prepare the outline with integration dates pending the docs.
 
 ## Q4
 
-Should we share the revised timeline before Raj sends the sandbox docs, and did he narrow his Friday or next-week estimate?
+What was the calendar date of the Tuesday call, and did you capture which date Dana meant for the check-in?
 
-**Why it matters**  The order determines whether the first timeline can include sandbox details.
-**Blocks**  I3, I4, drafts/followup-email.md, drafts/timeline-skeleton.md
-**Until answered**  Keep the send order open and sandbox planning provisional. Ask Raj to confirm timing.
+- **Why it matters** — The notes say Thursday the 17th or the 18th. If the 17th is Thursday, the 18th is Friday. If the 18th is Thursday, the 17th is Wednesday. The call date would anchor the relative windows.
+- **Blocks** — I3, I6, drafts/followup-email.md
+- **Default** — Leave all calendar dates open and ask Dana to confirm the check-in.
 
 ## Q5
 
-Are you the N in the notes, and should we scope lending for an estimate or acknowledge the request for now?
+Did Raj give a firm date for the sandbox API docs?
 
-**Why it matters**  This identifies the owner and determines whether to offer a scoping discussion.
-**Blocks**  I5, drafts/followup-email.md, drafts/lending-workflow-brief.md
-**Until answered**  Keep ownership as N and acknowledge the request without quoting a price or promising work.
+- **Why it matters** — The delivery date determines when the integration phase can be scheduled.
+- **Blocks** — I3, drafts/timeline-skeleton.md, drafts/followup-email.md
+- **Default** — Keep both of Raj’s windows on record and ask him to confirm.
 
 ## Q6
 
-Was the proposed check-in Thursday the 17th or Friday the 18th, if you already know which Dana meant?
+Who on our side tracks compliance, and do sandbox-only work or the revised timeline need to wait for the review?
 
-**Why it matters**  If December 2026 is the intended month, the 17th is Thursday and the 18th is Friday. Dana still needs to confirm.
-**Blocks**  I6, drafts/followup-email.md
-**Until answered**  Ask Dana to confirm the date and keep it tentative.
-
-## Q7
-
-What was the calendar date of the Tuesday call?
-
-**Why it matters**  The date completes the call record and anchors Raj's relative timing.
-**Blocks**  I3, extract.json
-**Until answered**  Keep the call date and deadline unresolved.
+- **Why it matters** — The review clearly gates real member data. Its impact on earlier work changes the order of the timeline.
+- **Blocks** — I4, I7, I8, drafts/timeline-skeleton.md, drafts/followup-email.md
+- **Default** — Keep the real-data gate in place, ask the client for the reviewer and review timing, and leave any earlier review dependency open.

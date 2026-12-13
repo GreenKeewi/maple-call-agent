@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parent.parent
 GOOD = ROOT / "tests" / "fixtures" / "good"
 
 
-def run_check(run_dir):
-    p = subprocess.run([sys.executable, str(ROOT / "check.py"), str(run_dir)],
+def run_check(run_dir, *extra):
+    p = subprocess.run([sys.executable, str(ROOT / "check.py"), str(run_dir), *extra],
                        capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
@@ -290,6 +290,32 @@ class CheckTests(unittest.TestCase):
         p.write_text("1. call w/ Ann (CEO), acme, mon\n2. bob to send docs fri\n3. ann's assistant is Priya, cc her on everything\n", encoding="utf-8")
         code, out = run_check(self.run)
         self.assertEqual(code, 0, out)
+
+    def test_no_answers_flag_ignores_agent_written_answers(self):
+        (self.run / "answers.md").write_text("## Q1\n*Which Friday?*\nThe 22nd.\n", encoding="utf-8")
+        d = self.extract()
+        d["questions"][0]["answer"] = "The 22nd."
+        self.save(d)
+        p = self.run / "drafts" / "followup-email.md"
+        p.write_text(p.read_text(encoding="utf-8") + "\nSee you on the 22nd.\n", encoding="utf-8")
+        code, out = run_check(self.run, "--no-answers")
+        self.assertEqual(code, 1)
+        self.assertIn("22nd", out)
+
+    def test_answers_flag_uses_owner_file(self):
+        owner = self.tmp / "owner.md"
+        owner.write_text("## Q1\n*Which Friday?*\nThe 22nd.\n", encoding="utf-8")
+        (self.run / "answers.md").write_text("## Q1\n*Which Friday?*\nThe 30th.\n", encoding="utf-8")
+        d = self.extract()
+        d["questions"][0]["answer"] = "The 22nd."
+        self.save(d)
+        p = self.run / "drafts" / "followup-email.md"
+        p.write_text(p.read_text(encoding="utf-8") + "\nSee you on the 22nd.\n", encoding="utf-8")
+        code, out = run_check(self.run, "--answers", str(owner))
+        self.assertEqual(code, 0, out)
+        p.write_text(p.read_text(encoding="utf-8").replace("22nd", "30th"), encoding="utf-8")
+        code, out = run_check(self.run, "--answers", str(owner))
+        self.assertEqual(code, 1)
 
 
 if __name__ == "__main__":
